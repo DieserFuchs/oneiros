@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>管理画面｜オネイロス星間航路図</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body class="admin">
+<div id="gate">
+  <form id="gateForm">
+    <h1>管理画面</h1>
+    <label>パスワード<br><input id="pass" type="password" autocomplete="off" autofocus></label>
+    <button>入る</button>
+    <p id="gateMsg"></p>
+  </form>
+</div>
+
+<div id="app" hidden>
+<header>
+  <h1>管理画面</h1>
+  <nav id="tabs">
+    <button data-t="planets" class="on">星</button>
+    <button data-t="countries">国</button>
+    <button data-t="factions">陣営</button>
+    <button data-t="out">出力</button>
+  </nav>
+  <a href="index.html">地図を見る</a>
+</header>
+<div id="draft" hidden></div>
+<div id="aerrors" hidden></div>
+
+<section id="t-planets" class="tab">
+  <div class="cols">
+    <div><input id="pfilter" type="search" placeholder="ID・名前・国で絞り込み" style="width:100%;margin-bottom:6px"><ul id="plist"></ul><button id="pnew">＋ 新しい星</button></div>
+    <div class="form">
+      <div class="row">
+        <label>ID<input id="fId" size="6"></label>
+        <label>名前 (空欄=無名星)<input id="fName" size="18" placeholder="未設定"></label>
+        <label>所有国<select id="fOwner"></select></label>
+      </div>
+      <label>プロジェクト・設定資料のURL (任意・Scratchは番号だけでOK)<input id="fUrl" type="text" placeholder="https://... または 1367735237" style="width:100%;max-width:520px"></label>
+      <div class="row">
+        <label>x (万km)<input id="fX" type="number" step="any" style="width:110px"></label>
+        <label>y (万km)<input id="fY" type="number" step="any" style="width:110px"></label>
+      </div>
+      <div class="box">
+        <h3>座標計算 (基準の星からの距離と角度で決める)</h3>
+        <div class="row">
+          <label>基準の星<select id="cRef"></select></label>
+          <label>距離 (万km)<input id="cDist" type="number" step="any" style="width:100px"></label>
+          <label>角度 (度)<input id="cAng" type="number" step="any" style="width:80px" value="0"></label>
+          <button id="cGo" type="button">座標に反映</button>
+        </div>
+        <span class="note" style="padding:0">角度: 0=右 / 90=下 / 180=左 / 270=上 (地図の見た目と同じ向き)</span>
+      </div>
+      <div class="box">
+        <h3>接続先 (近い順・距離は自動計算) <span id="lcount"></span></h3>
+        <div id="lpick"></div>
+      </div>
+      <div id="pvbox" class="box">
+        <h3>配置プレビュー</h3>
+        <div class="row"><button id="pzin" type="button">＋</button><button id="pzout" type="button">－</button><button id="pzfit" type="button">全体表示</button></div>
+        <svg id="pv" viewBox="0 0 960 600"></svg>
+        <span class="note" style="padding:0">空いている所をクリック=座標を指定 / 星をクリック=接続の入り切り (黄色の点線が新しい航路) / ホイールで拡大・ドラッグで移動</span>
+      </div>
+      <div class="row">
+        <button id="psave">保存</button>
+        <button id="pdel" type="button">削除</button>
+        <span id="fmsg"></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="t-countries" class="tab" hidden>
+  <table><thead><tr><th>ID</th><th>名前</th><th>色</th><th>陣営</th><th></th></tr></thead><tbody id="ctable"></tbody></table>
+  <p><button id="cnew">＋ 国を追加</button></p>
+</section>
+
+<section id="t-factions" class="tab" hidden>
+  <table><thead><tr><th>ID</th><th>名前</th><th></th></tr></thead><tbody id="ftable"></tbody></table>
+  <p><button id="fnew">＋ 陣営を追加</button></p>
+</section>
+
+<section id="t-out" class="tab" hidden>
+  <p class="note" style="padding:0">編集内容はこのブラウザに下書き保存されます。公開するには、下の内容を <b>data.js</b> として置き換えてアップロードしてください。</p>
+  <div class="row" style="margin:8px 0">
+    <label style="display:grid;gap:3px;font-size:.8rem;color:var(--sub)">申請先のScratchプロジェクト (番号かURL)<input id="applyUrl" size="36"></label>
+    <label style="display:grid;gap:3px;font-size:.8rem;color:var(--sub)">更新メモ (履歴に追記)<input id="memo" size="40" placeholder="例: ガンマ星をアストラ連邦が占領"></label>
+    <button id="ocopy">コピー</button>
+    <button id="odl">data.js をダウンロード</button>
+  </div>
+  <textarea id="odata" readonly></textarea>
+</section>
+</div>
+
+<script src="data.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>
