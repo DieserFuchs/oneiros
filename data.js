@@ -14,14 +14,15 @@ const DATA = {
     "v4: 申請フォーム用に applyUrl と neutral を追加",
     "v5: 本番用の初期配置(50星・5国)"
   ],
-  "factions": [],
+  "factions": [
+    {"id":"F01","name":"中立"}
+  ],
   "countries": [
     {"id":"C00","name":"無所属","color":"#9aa5c0","faction":null,"neutral":true},
-    {"id":"C01","name":"中立都市オネイロス","color":"#c212f3","faction":null},
+    {"id":"C01","name":"中立都市オネイロス","color":"#c212f3","faction":null,"user":"miukone"},
     {"id":"C02","name":"仮国2","color":"#5fd38d","faction":null},
     {"id":"C03","name":"仮国3","color":"#ff7a6b","faction":null},
     {"id":"C04","name":"仮国4","color":"#ffc857","faction":null},
-    {"id":"C05","name":"仮国5","color":"#b48cff","faction":null},
     {"id":"C06","name":"新しい国","color":"#4aa3ff","faction":null}
   ],
   "planets": [
