@@ -17,7 +17,7 @@ const DATA = {
   "factions": [],
   "countries": [
     {"id":"C00","name":"無所属","color":"#9aa5c0","faction":null,"neutral":true},
-    {"id":"C01","name":"仮国1","color":"#4aa3ff","faction":null},
+    {"id":"C01","name":"中立都市オネイロス","color":"#c212f3","faction":null},
     {"id":"C02","name":"仮国2","color":"#5fd38d","faction":null},
     {"id":"C03","name":"仮国3","color":"#ff7a6b","faction":null},
     {"id":"C04","name":"仮国4","color":"#ffc857","faction":null},
@@ -75,7 +75,8 @@ const DATA = {
     {"id":"P48","name":"","x":-40500,"y":-30600,"owner":"C00","links":["P50"],"url":"","sizeClass":null,"specialties":[]},
     {"id":"P49","name":"","x":-70600,"y":-11800,"owner":"C00","links":[],"url":"","sizeClass":null,"specialties":[]},
     {"id":"P50","name":"","x":-25900,"y":-34700,"owner":"C00","links":[],"url":"","sizeClass":null,"specialties":[]},
-    {"id":"P51","name":"","x":0,"y":0,"owner":"C00","links":["P08","P18","P47","P25"],"url":"","sizeClass":null,"specialties":[]}
+    {"id":"P51","name":"ニュクス","x":0,"y":0,"owner":"C01","links":["P08","P18","P47"],"url":"","sizeClass":null,"specialties":[]},
+    {"id":"P52","name":"","x":-18548,"y":6626,"owner":"C00","links":["P30","P40","P51"],"url":"","sizeClass":null,"specialties":[]}
   ],
   "nodes": []
 };
