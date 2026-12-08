@@ -20,6 +20,7 @@
 <div id="app" hidden>
 <header>
   <h1>管理画面</h1>
+  <span id="dirty" class="badge ok"></span>
   <nav id="tabs">
     <button data-t="planets" class="on">星</button>
     <button data-t="countries">国</button>
@@ -29,9 +30,16 @@
   <a href="index.html">地図を見る</a>
 </header>
 <div id="draft" hidden></div>
+<div id="olddraft" hidden></div>
 <div id="aerrors" hidden></div>
 
 <section id="t-planets" class="tab">
+  <details id="imp" class="box" open style="margin-bottom:14px">
+    <summary>申請文の取り込み (コメントで届いた申請文を貼る)</summary>
+    <textarea id="impText" rows="4" style="width:100%" placeholder="【入植】P10/P06/taro/ミライ&#10;【建国】P21/国名/taro/-"></textarea>
+    <div class="row"><button id="impCheck" type="button">確認</button><button id="impApply" type="button">反映</button><span id="impSum" class="note" style="padding:0"></span></div>
+    <ul id="impRes"></ul>
+  </details>
   <div class="cols">
     <div><input id="pfilter" type="search" placeholder="ID・名前・国で絞り込み" style="width:100%;margin-bottom:6px"><ul id="plist"></ul><button id="pnew">＋ 新しい星</button></div>
     <div class="form">
@@ -75,7 +83,7 @@
 </section>
 
 <section id="t-countries" class="tab" hidden>
-  <table><thead><tr><th>ID</th><th>名前</th><th>色</th><th>陣営</th><th></th></tr></thead><tbody id="ctable"></tbody></table>
+  <table><thead><tr><th>ID</th><th>名前</th><th>色</th><th>陣営</th><th>ユーザー</th><th></th></tr></thead><tbody id="ctable"></tbody></table>
   <p><button id="cnew">＋ 国を追加</button></p>
 </section>
 

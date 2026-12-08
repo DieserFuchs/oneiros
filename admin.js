@@ -12,12 +12,24 @@ const normUrl = s => { s = s.trim(); return /^\d+$/.test(s) ? `https://scratch.m
 const KEY = "onelos-map-draft", BASE = JSON.stringify(DATA);
 let W = JSON.parse(BASE), sel = null, links = new Set(), pv = null;
 W.applyUrl = W.applyUrl || ""; W.factions = W.factions || []; W.history = W.history || []; W.nodes = W.nodes || [];
+const CLEAN = JSON.stringify(W);   // 公開中の data.js の内容 (未公開の変更の判定に使う)
+const BASEP = new Map(JSON.parse(CLEAN).planets.map(p => [p.id, JSON.stringify(p)]));
+const changed = p => BASEP.get(p.id) !== JSON.stringify(p);
+const isNeutral = c => !!c && (c.neutral === true || c.id === "C00");
+const dirty = () => JSON.stringify(W) !== CLEAN;
+function showDirty() {
+  const d = dirty(), b = $("dirty");
+  b.textContent = d ? "● 未公開の変更あり (出力→アップロードで公開)" : "✓ 公開中の data.js と同じ";
+  b.className = "badge " + (d ? "warn" : "ok");
+}
+// 未公開の変更があるまま閉じようとしたら、ブラウザの確認を出す
+window.addEventListener("beforeunload", e => { if (dirty()) { e.preventDefault(); e.returnValue = ""; } });
 
 const dn = p => p.name || `無名星 ${p.id}`;
 const P = id => W.planets.find(p => p.id === id), C = id => W.countries.find(c => c.id === id);
 const num = id => { const s = $(id).value.trim(); return s === "" ? NaN : Number(s); };
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-const persist = () => { try { localStorage.setItem(KEY, JSON.stringify({ base: BASE, data: W })); } catch (e) {} };
+const persist = () => { try { localStorage.setItem(KEY, JSON.stringify({ base: BASE, data: W })); } catch (e) {} showDirty(); };
 const nextId = (pre, arr) => { let n = 1; const ids = new Set(arr.map(a => a.id)); while (ids.has(pre + String(n).padStart(2, "0"))) n++; return pre + String(n).padStart(2, "0"); };
 function adjMap() {
   const m = new Map(W.planets.map(p => [p.id, new Set()]));
@@ -59,9 +71,20 @@ function init() {
       W = s.data; $("draft").hidden = false;
       $("draft").innerHTML = '下書きを復元しました。 <button id="drop">破棄して data.js の内容に戻す</button>';
       $("drop").onclick = () => { localStorage.removeItem(KEY); location.reload(); };
+    } else if (s) {
+      // data.js が更新されていた。内容が同じなら捨てる。違うなら退避して知らせる (黙って消さない)
+      if (JSON.stringify(s.data) !== CLEAN) localStorage.setItem(KEY + "-old", JSON.stringify(s));
+      localStorage.removeItem(KEY);
+    }
+    const old = JSON.parse(localStorage.getItem(KEY + "-old"));
+    if (old) {
+      const box = $("olddraft"); box.hidden = false;
+      box.innerHTML = '以前の下書きが残っています (data.js が更新されたため、今回は読み込んでいません)。 <button id="oldDl">下書きをダウンロード</button> <button id="oldDrop">破棄</button>';
+      $("oldDl").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(old.data, null, 2)], { type: "application/json" })); a.download = "draft-old.json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
+      $("oldDrop").onclick = () => { if (confirm("以前の下書きを破棄します。よろしいですか?")) { localStorage.removeItem(KEY + "-old"); box.hidden = true; } };
     }
   } catch (e) {}
-  $("applyUrl").value = W.applyUrl; renderAll(); loadForm(null);
+  $("applyUrl").value = W.applyUrl; showDirty(); renderAll(); loadForm(null);
 }
 
 function renderAll() { renderPlanetList(); renderOwner(); renderCountries(); renderFactions(); renderErrors(); renderOut(); }
@@ -75,7 +98,7 @@ const norm = t => String(t).normalize("NFKC").toLowerCase();
 $("pfilter").oninput = () => renderPlanetList();
 function renderPlanetList() {
   const q = norm($("pfilter").value.trim());
-  $("plist").innerHTML = W.planets.filter(p => !q || norm(p.id + " " + dn(p) + " " + ((C(p.owner) || {}).name || "")).includes(q)).map(p => `<li><button data-id="${esc(p.id)}" class="${p.id === sel ? "on" : ""}"><i class="dot" style="background:${esc((C(p.owner) || {}).color || "#9aa5c0")}"></i>${esc(p.id)} ${esc(dn(p))}</button></li>`).join("");
+  $("plist").innerHTML = W.planets.filter(p => !q || norm(p.id + " " + dn(p) + " " + ((C(p.owner) || {}).name || "")).includes(q)).map(p => `<li><button data-id="${esc(p.id)}" class="${p.id === sel ? "on" : ""}"><i class="dot" style="background:${esc((C(p.owner) || {}).color || "#9aa5c0")}"></i>${changed(p) ? "● " : ""}${esc(p.id)} ${esc(dn(p))}</button></li>`).join("");
 }
 $("plist").onclick = e => { const b = e.target.closest("button"); if (b) loadForm(b.dataset.id); };
 $("pnew").onclick = () => loadForm(null);
@@ -164,6 +187,7 @@ function drawPreview() {
   W.planets.forEach(p => { if (p.id === sel) return;
     const col = esc((C(p.owner) || {}).color || "#9aa5c0"), on = links.has(p.id);
     s += `<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="${on ? 9 : 7}" fill="${col}"${on ? ' stroke="#ffd27a" stroke-width="2"' : ""}/>`
+      + (changed(p) ? `<circle cx="${X(p.x) + 9}" cy="${Y(p.y) - 9}" r="3.5" fill="#ffd27a"/>` : "")
       + `<text x="${X(p.x)}" y="${Y(p.y) + 21}" font-size="12" text-anchor="middle" fill="${on ? "#ffd27a" : "#8fa0c6"}">${esc(z >= 2 ? p.id + " " + dn(p) : p.id)}</text>`; });
   if (ok) { const oc = (C($("fOwner").value) || {}).color || "#9aa5c0";
     s += `<circle cx="${X(c.x)}" cy="${Y(c.y)}" r="13" fill="none" stroke="#ffd27a" stroke-width="2"/><circle cx="${X(c.x)}" cy="${Y(c.y)}" r="7" fill="${esc(oc)}"/>`
@@ -201,7 +225,7 @@ $("fUrl").onchange = () => { $("fUrl").value = normUrl($("fUrl").value); };
 // ---- 国 ----
 function renderCountries() {
   const fo = v => `<option value="">なし</option>` + W.factions.map(f => `<option value="${esc(f.id)}"${f.id === v ? " selected" : ""}>${esc(f.name)}</option>`).join("");
-  $("ctable").innerHTML = W.countries.map(c => `<tr data-id="${esc(c.id)}"><td>${esc(c.id)}</td><td><input data-k="name" value="${esc(c.name)}"></td><td><input data-k="color" type="color" value="${esc(c.color)}"></td><td><select data-k="faction">${fo(c.faction)}</select></td><td><button data-del>削除</button></td></tr>`).join("");
+  $("ctable").innerHTML = W.countries.map(c => `<tr data-id="${esc(c.id)}"><td>${esc(c.id)}</td><td><input data-k="name" value="${esc(c.name)}"></td><td><input data-k="color" type="color" value="${esc(c.color)}"></td><td><select data-k="faction">${fo(c.faction)}</select></td><td><input data-k="user" value="${esc(c.user || "")}" size="12"></td><td><button data-del>削除</button></td></tr>`).join("");
 }
 $("ctable").addEventListener("input", rowEdit(C));
 $("ctable").addEventListener("change", rowEdit(C));
@@ -229,6 +253,53 @@ $("ftable").onclick = e => {
   W.factions = W.factions.filter(f => f.id !== id); persist(); renderAll();
 };
 $("fnew").onclick = () => { W.factions.push({ id: nextId("F", W.factions), name: "新しい陣営" }); persist(); renderAll(); };
+
+// ---- 申請文の取り込み ----
+const COLORS = ["#4aa3ff", "#5fd38d", "#ff7a6b", "#ffc857", "#b48cff", "#4fd1c5", "#ff8fc7", "#9ccc65", "#ff9f43", "#7aa2ff", "#e0e060", "#d0d0ff"];
+function importOne(line, done) {
+  const ng = msg => ({ ng: true, line, msg });
+  const m = line.match(/^【(建国|入植)】(.+)$/);
+  if (!m) return ng("形式が違います (【建国】か【入植】で始めてください)");
+  const kind = m[1], f = m[2].split("/").map(x => x.trim());
+  if (f.length !== 4) return ng(`項目が${f.length}つです (星/${kind === "建国" ? "国名" : "入植元"}/ユーザー名/星の名前 の4つ)`);
+  const [sid, a, user, sn] = f, sname = sn === "-" ? "" : sn;
+  if (!a || a === "?" || !user || user === "?") return ng("未入力の項目 (?) があります");
+  const p = P(sid); if (!p) return ng(`星 ${sid} が見つかりません`);
+  const oc = C(p.owner); if (!isNeutral(oc)) return ng(`${sid} は既に ${oc ? oc.name : p.owner} が所有しています`);
+  const warn = []; let owner;
+  if (kind === "建国") {
+    if (W.countries.some(c => c.name === a)) return ng(`同名の国「${a}」があります`);
+    const used = new Set(W.countries.map(c => String(c.color).toLowerCase()));
+    const id = nextId("C", W.countries);
+    W.countries.push({ id, name: a, color: COLORS.find(x => !used.has(x)) || "#cccccc", faction: null, user });
+    owner = C(id);
+  } else {
+    const s = P(a); if (!s) return ng(`入植元 ${a} が見つかりません`);
+    const sc = C(s.owner); if (isNeutral(sc)) return ng(`入植元 ${a} は無所属です (国の星を指定してください)`);
+    if (!neighbors(sid).includes(a)) return ng(`${a} は ${sid} と航路でつながっていません`);
+    if (sc.user && sc.user.toLowerCase() !== user.toLowerCase()) warn.push(`ユーザー名が ${sc.name} の登録 (${sc.user}) と違います`);
+    owner = sc;
+  }
+  p.owner = owner.id; if (sname) p.name = sname;
+  done.push(`${kind}${sid}(${user})`);
+  return { line, msg: `${sid} → ${owner.name}${sname ? `、名前: ${sname}` : ""}`, warn };
+}
+function importLines(apply) {
+  const snap = JSON.stringify(W), done = [];
+  const lines = $("impText").value.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+  const res = lines.map(l => importOne(l, done));
+  if (!apply) W = JSON.parse(snap);   // 確認だけのときは元に戻す
+  else if (done.length) {
+    persist(); renderAll(); loadForm(sel && P(sel) ? sel : null);
+    const mm = $("memo"); mm.value = (mm.value ? mm.value + " / " : "") + done.join(" / ");
+    $("impText").value = res.filter(r => r.ng).map(r => r.line).join("\n");   // エラーの行だけ残す
+  }
+  $("impRes").innerHTML = res.map(r => `<li class="${r.ng ? "ng" : r.warn.length ? "warn" : "ok"}">${r.ng ? "✗" : r.warn.length ? "⚠" : "✓"} <code>${esc(r.line)}</code><br>${esc(r.msg)}${(r.warn || []).map(w => "<br>⚠ " + esc(w)).join("")}</li>`).join("");
+  const ok = res.filter(r => !r.ng).length;
+  $("impSum").textContent = !res.length ? "" : apply ? `${ok}件を反映しました` + (res.length > ok ? ` / ${res.length - ok}件はエラーのため残してあります` : "") : `${ok}件反映できます` + (res.length > ok ? ` / ${res.length - ok}件はエラー` : "");
+}
+$("impCheck").onclick = () => importLines(false);
+$("impApply").onclick = () => importLines(true);
 
 // ---- 出力 ----
 function gen() {
