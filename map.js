@@ -112,6 +112,7 @@ function select(id) {
   panel.innerHTML = `<h2>${esc(dn(p))}</h2>
     <p class="meta"><i class="dot" style="background:${c ? esc(c.color) : "#9aa5c0"}"></i>${c ? esc(c.name) : "所有国不明"}　ID: ${esc(p.id)}</p>
     <p class="meta">陣営: ${f ? esc(f.name) : "なし"}</p>
+    ${c && c.user ? `<p class="meta">ユーザー: <a href="https://scratch.mit.edu/users/${encodeURIComponent(c.user)}/" target="_blank" rel="noopener noreferrer">${esc(c.user)}</a></p>` : ""}
     ${p.url && /^https?:\/\//i.test(p.url) ? `<p><a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">設定資料を開く ↗</a></p>` : ""}
     <h3>つながる航路</h3><ul>${ls.map(l => `<li><span>${esc(dn(l.q))}</span><b>${fmt(l.d)}</b></li>`).join("")}</ul>`;
   curId = id;
@@ -124,7 +125,7 @@ const qIn = $("q"), qRes = $("qres");
 function runSearch() {
   const q = norm(qIn.value.trim());
   if (!q) { qRes.hidden = true; return []; }
-  const hits = D.planets.filter(p => norm(p.id + " " + dn(p) + " " + ((cmap.get(p.owner) || {}).name || "")).includes(q)).slice(0, 8);
+  const hits = D.planets.filter(p => norm(p.id + " " + dn(p) + " " + ((cmap.get(p.owner) || {}).name || "") + " " + ((cmap.get(p.owner) || {}).user || "")).includes(q)).slice(0, 8);
   qRes.innerHTML = hits.length
     ? hits.map(p => { const c = cmap.get(p.owner) || {}; return `<li><button data-id="${esc(p.id)}"><i class="dot" style="background:${esc(c.color || "#9aa5c0")}"></i>${esc(p.id)} ${esc(dn(p))}${c.name ? `<span class="hint"> (${esc(c.name)})</span>` : ""}</button></li>`; }).join("")
     : '<li class="none">見つかりません</li>';
