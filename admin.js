@@ -206,7 +206,7 @@ function renderCountries() {
 $("ctable").addEventListener("input", rowEdit(C));
 $("ctable").addEventListener("change", rowEdit(C));
 $("ctable").onclick = e => {
-  if (!e.target.dataset.del) return; const id = e.target.closest("tr").dataset.id;
+  const del = e.target.closest("[data-del]"); if (!del) return; const id = del.closest("tr").dataset.id;
   if (W.planets.some(p => p.owner === id)) return alert("この国を所有する星があるため削除できません");
   W.countries = W.countries.filter(c => c.id !== id); persist(); renderAll();
 };
@@ -224,7 +224,7 @@ function renderFactions() {
 }
 $("ftable").addEventListener("input", rowEdit(F));
 $("ftable").onclick = e => {
-  if (!e.target.dataset.del) return; const id = e.target.closest("tr").dataset.id;
+  const del = e.target.closest("[data-del]"); if (!del) return; const id = del.closest("tr").dataset.id;
   if (W.countries.some(c => c.faction === id)) return alert("この陣営に属する国があるため削除できません");
   W.factions = W.factions.filter(f => f.id !== id); persist(); renderAll();
 };
