@@ -1,0 +1,17 @@
+.box{background:var(--panel);border:1px solid #2f4175;border-radius:8px;padding:12px 14px;margin-bottom:12px}
+.box h2{margin:0 0 8px;font-size:.98rem}
+.box label{display:grid;gap:3px;font-size:.8rem;color:var(--sub)}
+.box input,.box select{font:inherit;font-size:.88rem;color:var(--text);background:#0e1730;border:1px solid #2f4175;border-radius:6px;padding:5px 8px}
+.hint{color:var(--sub);font-size:.8rem;margin:0 0 8px}
+.srow,.gcard{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:6px 0;border-top:1px solid #223055;font-size:.86rem}
+.srow:first-child,.gcard:first-child{border-top:0}
+.sl{width:9em}
+.srow b,.gcard b{min-width:2em;text-align:center}
+.srow .sub,.gcard .sub{color:var(--sub);font-size:.76rem}
+.srow button,.gcard button{padding:3px 10px}
+.gcard .g{display:flex;gap:6px;align-items:center}
+.gcard .pp{margin-left:auto}
+.over{color:var(--err)}
+.good{color:#8fe0a8}
+#audit ul{margin:4px 0 0;padding-left:1.2em;color:var(--err);font-size:.85rem}
+button:disabled{opacity:.35;cursor:not-allowed}
