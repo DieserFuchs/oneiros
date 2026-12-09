@@ -29,3 +29,9 @@ body.battle{display:block;height:auto;min-height:100%}
 .lv select{font:inherit;font-size:.85rem;color:var(--text);background:#0e1730;border:1px solid #2f4175;border-radius:6px;padding:4px 6px}
 .btn,.tools .btn{font-size:.85rem;color:var(--text);background:#1a2646;border:1px solid #2f4175;border-radius:6px;padding:5px 11px;text-decoration:none}
 @media(max-width:520px){.cards{grid-template-columns:1fr}}
+.ships{margin-bottom:12px;font-size:.85rem}
+.ships label{display:grid;gap:3px;margin:8px 0;color:var(--sub);font-size:.78rem}
+.ships textarea,.spec textarea{width:100%;font:inherit;font-size:.82rem;color:var(--text);background:#0e1730;border:1px solid #2f4175;border-radius:6px;padding:6px 8px;resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.err{color:var(--err);font-size:.82rem;margin:6px 0 0;min-height:1em}
+.card h2 small{color:var(--sub);font-weight:400;font-size:.78rem}

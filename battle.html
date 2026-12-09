@@ -17,7 +17,14 @@
   </div>
 </header>
 <main class="bmain">
-  <p class="note">数値は仮ルールです。1ターンに1つ行動を選ぶと、CPUと同時に結果が出ます。(キー: 1〜4、何もしない=0)</p>
+  <p class="note">数値は仮ルールです。1ターンに1つ行動を選ぶと、CPUと同時に結果が出ます。(キー: ボタンの番号、何もしない=0)</p>
+  <details class="ships" open>
+    <summary>艦の設定 (スペックを貼ると、その艦で戦えます)</summary>
+    <label>あなたの艦<textarea id="mySpec" rows="2" spellcheck="false"></textarea></label>
+    <label>CPUの艦<textarea id="cpuSpec" rows="2" spellcheck="false"></textarea></label>
+    <div class="row"><button id="baseMe" type="button">あなたを基本艦に</button><button id="baseCpu" type="button">CPUを基本艦に</button><a class="btn" href="ship.html">艦を設計する</a></div>
+    <p id="shipErr" class="err"></p>
+  </details>
   <div class="cards" id="cards"></div>
   <div id="banner" hidden></div>
   <div id="acts" class="acts"></div>
@@ -26,6 +33,7 @@
   <details class="rules"><summary>ルールを確認する</summary><div id="rulebox"></div></details>
 </main>
 <script src="rules.js"></script>
+<script src="ship.js"></script>
 <script src="battle.js"></script>
 </body>
 </html>
