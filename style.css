@@ -6,6 +6,8 @@ header{display:flex;justify-content:space-between;align-items:center;gap:8px;fle
 h1{font-size:1.05rem;margin:0;letter-spacing:.04em}
 .tools{display:flex;gap:6px}
 .tools{align-items:center}
+.tools .btn{font-size:.85rem;color:var(--text);background:#1a2646;border:1px solid #2f4175;border-radius:6px;padding:5px 11px;text-decoration:none}
+.tools .btn:hover{background:#243562}
 .search{position:relative}
 .search input{font:inherit;font-size:.85rem;color:var(--text);background:#0e1730;border:1px solid #2f4175;border-radius:6px;padding:5px 9px;width:190px}
 .search input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
