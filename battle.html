@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>会戦練習｜オネイロス星間航路図</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="battle.css">
+</head>
+<body class="battle">
+<header>
+  <h1>会戦練習 (CPU対戦)</h1>
+  <div class="tools">
+    <label class="lv">CPU <select id="lv"><option value="normal">ふつう</option><option value="easy">かんたん</option></select></label>
+    <button id="reset">最初から</button>
+    <a class="btn" href="index.html">地図へ</a>
+  </div>
+</header>
+<main class="bmain">
+  <p class="note">数値は仮ルールです。1ターンに1つ行動を選ぶと、CPUと同時に結果が出ます。(キー: 1〜4、何もしない=0)</p>
+  <div class="cards" id="cards"></div>
+  <div id="banner" hidden></div>
+  <div id="acts" class="acts"></div>
+  <h2 class="lh">経過</h2>
+  <ul id="log"></ul>
+  <details class="rules"><summary>ルールを確認する</summary><div id="rulebox"></div></details>
+</main>
+<script src="rules.js"></script>
+<script src="battle.js"></script>
+</body>
+</html>
