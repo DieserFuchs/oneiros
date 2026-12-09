@@ -9,6 +9,8 @@ const fmt = v => { v = Math.round(v); const o = Math.floor(v / 10000), r = v % 1
   return (o ? o.toLocaleString() + "億" : "") + (r || !o ? r.toLocaleString() + "万" : "") + "km"; };
 // 距離の段階: 近(1億km未満) / 中(3億km未満) / 遠
 // 名前が未設定の星は「無名星 ID」と表示
+// 人口 (万人単位) → 「1,200万人」「1億2,000万人」
+const fmtPop = v => { const o = Math.floor(v / 10000), r = Math.round((v % 10000) * 100) / 100; return (o ? o.toLocaleString() + "億" : "") + (r || !o ? r.toLocaleString() + "万" : "") + "人"; };
 const dn = p => p.name || `無名星 ${p.id}`;
 const isNeutral = c => !!c && (c.neutral === true || c.id === "C00");
 const tier = d => d < 10000 ? 0 : d < 30000 ? 1 : 2;
@@ -22,6 +24,8 @@ D.countries.forEach(c => { if (c.faction && !fmap.has(c.faction)) errs.push(`${c
 const adj = new Map(D.planets.map(p => [p.id, new Set()]));
 D.planets.forEach(p => {
   if (p.url && !/^https?:\/\//i.test(p.url)) errs.push(`${p.id}: urlは http:// か https:// で始めてください`);
+  if (p.population != null && !(Number.isFinite(p.population) && p.population >= 0)) errs.push(`${p.id}: 人口は0以上の数にしてください`);
+  if (p.spare != null && !Number.isFinite(p.spare)) errs.push(`${p.id}: 予備の数値は数にしてください`);
   if (!cmap.has(p.owner)) errs.push(`${p.id}: 存在しない国ID「${p.owner}」`);
   (p.links || []).forEach(t => {
     if (t === p.id) errs.push(`${p.id}: 自分自身に接続しています`);
@@ -115,6 +119,7 @@ function select(id) {
     <p class="meta">陣営: ${f ? esc(f.name) : "なし"}</p>
     ${c && c.user ? `<p class="meta">ユーザー: <a href="https://scratch.mit.edu/users/${encodeURIComponent(c.user)}/" target="_blank" rel="noopener noreferrer">${esc(c.user)}</a></p>` : ""}
     ${p.url && /^https?:\/\//i.test(p.url) ? `<p><a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">設定資料を開く ↗</a></p>` : ""}
+    ${p.population != null ? `<p class="meta">人口: ${fmtPop(p.population)}</p>` : ""}
     <h3>つながる航路</h3><ul>${ls.map(l => `<li><span>${esc(dn(l.q))}</span><b>${fmt(l.d)}</b></li>`).join("")}</ul>`;
   curId = id;
   if (isNeutral(c)) panel.insertAdjacentHTML("beforeend", applyBox(id));

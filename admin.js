@@ -12,6 +12,15 @@ const normUrl = s => { s = s.trim(); return /^\d+$/.test(s) ? `https://scratch.m
 const KEY = "onelos-map-draft", BASE = JSON.stringify(DATA);
 let W = JSON.parse(BASE), sel = null, links = new Set(), pv = null;
 W.applyUrl = W.applyUrl || ""; W.factions = W.factions || []; W.history = W.history || []; W.nodes = W.nodes || [];
+// 星のデータの形を揃える (新しい欄が無い古いデータにも、population / spare を補う)
+const nn = v => v === undefined ? null : v;
+const canon = p => {
+  const o = { id: p.id, name: p.name, x: p.x, y: p.y, owner: p.owner, links: p.links || [], url: p.url || "",
+    population: nn(p.population), spare: nn(p.spare), sizeClass: nn(p.sizeClass), specialties: p.specialties || [] };
+  for (const k in p) if (!(k in o)) o[k] = p[k];
+  return o;
+};
+W.planets = W.planets.map(canon);
 const CLEAN = JSON.stringify(W);   // 公開中の data.js の内容 (未公開の変更の判定に使う)
 const BASEP = new Map(JSON.parse(CLEAN).planets.map(p => [p.id, JSON.stringify(p)]));
 const changed = p => BASEP.get(p.id) !== JSON.stringify(p);
@@ -27,6 +36,7 @@ window.addEventListener("beforeunload", e => { if (dirty()) { e.preventDefault()
 
 const dn = p => p.name || `無名星 ${p.id}`;
 const P = id => W.planets.find(p => p.id === id), C = id => W.countries.find(c => c.id === id);
+const numOrNull = id => { const t = $(id).value.trim(); return t === "" ? null : Number(t); };
 const num = id => { const s = $(id).value.trim(); return s === "" ? NaN : Number(s); };
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const persist = () => { try { localStorage.setItem(KEY, JSON.stringify({ base: BASE, data: W })); } catch (e) {} showDirty(); };
@@ -45,6 +55,8 @@ function validate() {
   W.planets.forEach(p => {
     if (!C(p.owner)) e.push(`${p.id}: 存在しない国ID「${p.owner}」`);
     if (p.url && !/^https?:\/\//i.test(p.url)) e.push(`${p.id}: urlは http:// か https:// で始めてください`);
+    if (p.population != null && !(Number.isFinite(p.population) && p.population >= 0)) e.push(`${p.id}: 人口は0以上の数にしてください`);
+    if (p.spare != null && !Number.isFinite(p.spare)) e.push(`${p.id}: 予備の数値は数にしてください`);
     (p.links || []).forEach(t => { if (t === p.id) e.push(`${p.id}: 自分自身に接続`); else if (!P(t)) e.push(`${p.id}: 存在しない接続先「${t}」`); });
   });
   adjMap().forEach((s, id) => { if (s.size < 1 || s.size > 4) e.push(`${id}: 接続数が${s.size}本 (1〜4本にしてください)`); });
@@ -68,7 +80,7 @@ function init() {
   try {
     const s = JSON.parse(localStorage.getItem(KEY));
     if (s && s.base === BASE) {
-      W = s.data; $("draft").hidden = false;
+      W = s.data; W.planets = W.planets.map(canon); $("draft").hidden = false;
       $("draft").innerHTML = '下書きを復元しました。 <button id="drop">破棄して data.js の内容に戻す</button>';
       $("drop").onclick = () => { localStorage.removeItem(KEY); location.reload(); };
     } else if (s) {
@@ -110,7 +122,7 @@ function renderOwner() {
 function loadForm(id) {
   sel = id; const p = id ? P(id) : null;
   $("fId").value = p ? p.id : nextId("P", W.planets); $("fId").readOnly = !!p;
-  $("fName").value = p ? p.name : ""; $("fUrl").value = p ? (p.url || "") : ""; renderOwner();
+  $("fName").value = p ? p.name : ""; $("fUrl").value = p ? (p.url || "") : ""; $("fPop").value = p && p.population != null ? p.population : ""; $("fSpare").value = p && p.spare != null ? p.spare : ""; renderOwner();
   $("fOwner").value = p ? p.owner : (W.countries[0] || {}).id || "";
   $("fX").value = p ? p.x : 0; $("fY").value = p ? p.y : 0;
   links = new Set(p ? neighbors(p.id) : []); pv = null;
@@ -143,13 +155,15 @@ $("psave").onclick = () => {
   if (!sel && P(id)) return msg("そのIDは既に使われています", true);
   if (!C(owner)) return msg("所有国を選んでください", true);
   if (url && !/^https?:\/\//i.test(url)) return msg("URLは http:// か https:// で始めてください", true);
+  const pop = numOrNull("fPop"), spare = numOrNull("fSpare");
+  if ((pop !== null && !(Number.isFinite(pop) && pop >= 0)) || (spare !== null && !Number.isFinite(spare))) return msg("人口は0以上の数、予備は数で入れてください", true);
   if (!Number.isFinite(c.x) || !Number.isFinite(c.y)) return msg("座標を入れてください", true);
   if (links.size < 1 || links.size > 4) return msg("接続は1〜4本にしてください", true);
   const full = [...links].filter(q => neighbors(q).filter(n => n !== id).length >= 4);
   if (full.length) return msg(`${full.join(", ")} は既に4本つながっているため接続できません`, true);
   let p = P(id);
-  if (!p) { p = { id, name, x: c.x, y: c.y, owner, links: [], url: "", sizeClass: null, specialties: [] }; W.planets.push(p); }
-  Object.assign(p, { name, x: c.x, y: c.y, owner, url });
+  if (!p) { p = { id, name, x: c.x, y: c.y, owner, links: [], url: "", population: null, spare: null, sizeClass: null, specialties: [] }; W.planets.push(p); }
+  Object.assign(p, { name, x: c.x, y: c.y, owner, url, population: pop, spare });
   W.planets.forEach(q => { if (q.id !== id && !links.has(q.id)) q.links = (q.links || []).filter(t => t !== id); });
   p.links = [...links].filter(q => !(P(q).links || []).includes(id));
   persist(); renderAll(); loadForm(id); msg("保存しました");
@@ -308,6 +322,7 @@ function gen() {
 // 管理画面 (admin.html) で編集して出力できます。手で書き換えてもOKです。
 // 座標 x,y は「万km」単位 (1億5千万km = 15000)。距離は座標から自動計算されます。
 // links は片側に書けば双方向になります。各星は接続が 1〜4 本必要です。
+// population=人口(万人)。空は null。spare=予備の数値(今は使いません)。
 // specialties / sizeClass / nodes は将来用の空欄です (今は表示しません)。
 const DATA = {
   "version": ${j(W.version || 1)},
