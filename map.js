@@ -65,6 +65,7 @@ const v = { k: 1, tx: 0, ty: 0 }; let fitK = 1;
 function apply() {
   world.setAttribute("transform", `translate(${v.tx} ${v.ty}) scale(${v.k})`);
   invs.forEach(i => i.g.setAttribute("transform", `translate(${i.x} ${i.y}) scale(${1 / v.k})`));
+  queueStars();
 }
 function bounds() {
   if (!D.planets.length) return { minx: 0, miny: 0, w: 1, h: 1 };
@@ -211,5 +212,33 @@ $("png").onclick = () => {
   c.toBlob(bl => { const a = document.createElement("a"); a.href = URL.createObjectURL(bl); a.download = "onelos-map.png"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); });
 };
 
-select(null); fit();
+// ---- 星空の背景 (開くたびにランダム・ドラッグで少しずれる) ----
+const sc = $("stars"), sx = sc.getContext("2d");
+// 奥(f小)ほど暗くて動きが小さい。f は地図の移動量に対するずれの割合
+const LAYERS = [{ f: 0.03, s: 1, a: [0.2, 0.45] }, { f: 0.07, s: 1, a: [0.3, 0.65] }, { f: 0.14, s: 1.6, a: [0.5, 0.95] }];
+const REDUCE = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+const STARS = Array.from({ length: 600 }, () => {
+  const r = Math.random(), c = Math.random(), L = r < 0.55 ? 0 : r < 0.88 ? 1 : 2, ly = LAYERS[L];
+  return { u: Math.random(), w: Math.random(), L, a: ly.a[0] + Math.random() * (ly.a[1] - ly.a[0]),
+    col: c < 0.15 ? "207,224,255" : c < 0.25 ? "255,226,184" : "255,255,255" };
+});
+let starsQueued = false, sW = 0, sH = 0;
+function sizeStars() {
+  const dpr = Math.min(2, window.devicePixelRatio || 1); sW = sc.clientWidth; sH = sc.clientHeight;
+  sc.width = Math.round(sW * dpr); sc.height = Math.round(sH * dpr); sx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+function drawStars() {
+  starsQueued = false; if (!sW || !sH) return;
+  sx.clearRect(0, 0, sW, sH);
+  const n = Math.min(STARS.length, Math.max(200, Math.round(sW * sH / 2500)));   // 画面の広さに比例
+  for (let i = 0; i < n; i++) {
+    const s = STARS[i], ly = LAYERS[s.L], f = REDUCE ? 0 : ly.f;   // 動きを減らす設定の人は固定
+    let x = (s.u * sW + v.tx * f) % sW, y = (s.w * sH + v.ty * f) % sH; if (x < 0) x += sW; if (y < 0) y += sH;
+    sx.fillStyle = `rgba(${s.col},${s.a})`; sx.fillRect(x, y, ly.s, ly.s);
+  }
+}
+function queueStars() { if (!starsQueued) { starsQueued = true; requestAnimationFrame(drawStars); } }
+window.addEventListener("resize", () => { sizeStars(); queueStars(); });
+
+sizeStars(); select(null); fit();
 })();
