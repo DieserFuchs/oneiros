@@ -2,7 +2,6 @@
 // 管理画面 (admin.html) で編集して出力できます。手で書き換えてもOKです。
 // 座標 x,y は「万km」単位 (1億5千万km = 15000)。距離は座標から自動計算されます。
 // links は片側に書けば双方向になります。各星は接続が 1〜4 本必要です。
-// url は星の設定資料などのリンク (http:// か https:// で始まるもの。空でもOK)。
 // population=人口(万人)。空は null。spare=予備の数値(今は使いません)。
 // specialties / sizeClass / nodes は将来用の空欄です (今は表示しません)。
 const DATA = {
@@ -80,7 +79,20 @@ const DATA = {
     {"id":"P49","name":"","x":-70600,"y":-11800,"owner":"C00","links":[],"url":"","population":null,"spare":null,"sizeClass":null,"specialties":[]},
     {"id":"P50","name":"","x":-25900,"y":-34700,"owner":"C00","links":[],"url":"","population":null,"spare":null,"sizeClass":null,"specialties":[]},
     {"id":"P51","name":"ニュクス","x":0,"y":0,"owner":"C01","links":["P08","P18","P47"],"url":"","population":null,"spare":null,"sizeClass":null,"specialties":[]},
-    {"id":"P52","name":"","x":-18548,"y":6626,"owner":"C00","links":["P30","P40","P51"],"url":"","population":null,"spare":null,"sizeClass":null,"specialties":[]}
+    {"id":"P52","name":"","x":-18548,"y":6626,"owner":"C00","links":["P30","P40","P51"],"url":"","population":null,"spare":null,"sizeClass":null,"specialties":[]},
+    {"id":"P53","name":"","x":84838,"y":3086,"owner":"C00","links":["P15"],"url":"","population":null,"spare":null,"sizeClass":null,"specialties":[]},
+    {"id":"P54","name":"","x":78545,"y":33585,"owner":"C00","links":["P53"],"url":"","population":null,"spare":null,"sizeClass":null,"specialties":[]},
+    {"id":"P55","name":"","x":65187,"y":51285,"owner":"C00","links":["P24","P54"],"url":"","population":null,"spare":null,"sizeClass":null,"specialties":[]},
+    {"id":"P56","name":"","x":-88851,"y":-12164,"owner":"C00","links":["P49"],"url":"","population":null,"spare":null,"sizeClass":null,"specialties":[]},
+    {"id":"P57","name":"","x":-106991,"y":-20606,"owner":"C00","links":["P56"],"url":"","population":null,"spare":null,"sizeClass":null,"specialties":[]},
+    {"id":"P58","name":"","x":-117943,"y":-46203,"owner":"C00","links":["P57"],"url":"","population":null,"spare":null,"sizeClass":null,"specialties":[]},
+    {"id":"P59","name":"","x":-124101,"y":-75750,"owner":"C00","links":["P58"],"url":"","population":null,"spare":null,"sizeClass":null,"specialties":[]},
+    {"id":"P60","name":"","x":-92381,"y":-75507,"owner":"C00","links":["P59","P58"],"url":"","population":null,"spare":null,"sizeClass":null,"specialties":[]},
+    {"id":"P61","name":"","x":-146834,"y":-52444,"owner":"C00","links":["P58","P59"],"url":"","population":null,"spare":null,"sizeClass":null,"specialties":[]},
+    {"id":"P62","name":"","x":-176199,"y":-47913,"owner":"C00","links":["P61"],"url":"","population":null,"spare":null,"sizeClass":null,"specialties":[]},
+    {"id":"P63","name":"","x":-154672,"y":-75114,"owner":"C00","links":["P61","P62","P59"],"url":"","population":null,"spare":null,"sizeClass":null,"specialties":[]},
+    {"id":"P64","name":"","x":-154179,"y":-24374,"owner":"C00","links":["P62","P57"],"url":"","population":null,"spare":null,"sizeClass":null,"specialties":[]},
+    {"id":"P65","name":"","x":-138397,"y":-35540,"owner":"C00","links":["P64","P57"],"url":"","population":null,"spare":null,"sizeClass":null,"specialties":[]}
   ],
   "nodes": []
 };
